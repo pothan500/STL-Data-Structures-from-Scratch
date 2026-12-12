@@ -1,0 +1,13 @@
+image: gcc:13 # This tests my C++ on Linux x86_64/GCC instead of macOS/Apple Clang
+
+# Defines the order of stages (e.g. build -> test -> deploy)
+stages:
+  - test
+
+verify_data_structures:
+  stage: test
+  script:
+    - mkdir -p build  # create an output folder for binaries inside the container
+    - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_hash_table_sc.cpp -o build/test_hash_table_sc
+    - ./build/test_hash_table_sc
+
