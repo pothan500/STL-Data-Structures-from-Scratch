@@ -1,0 +1,29 @@
+image: gcc:13 # This tests my C++ on Linux x86_64/GCC instead of macOS/Apple Clang
+
+# Defines the order of stages (e.g. build -> test -> deploy)
+stages:
+  - test
+
+verify_data_structures:
+  stage: test
+  script:
+    - mkdir -p build  # create an output folder for binaries inside the container
+
+    - | 
+      for test_file in tests/test_*.cpp do
+        # Strip the folder path and ".cpp" extension (e.g., "test/test_hash_table_sc.cpp" -> "test_hash_table_sc")
+        name=$(basename "$test_file" .cpp)
+
+        echo "Compiling: $test_file"
+        
+        # -std=c++17           -> Compile with C++17 rules
+        # -Wall -Wextra        
+        # -fsanitize=undefined -> Check for C++ Undefined Behavior (out-of-bounds, null dereferencing, overflow)
+        g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g "$test_file" -o "build/$name"
+
+        echo "Running: $name"
+
+        # Execute the compiled binary. If any assert() fails, this returns non-zero and fails the pipeline.
+        "./build/$name"
+      done
+
