@@ -8,6 +8,9 @@ verify_data_structures:
   stage: test
   script:
     - mkdir -p build  # create an output folder for binaries inside the container
+    
     - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_hash_table_sc.cpp -o build/test_hash_table_sc
     - ./build/test_hash_table_sc
 
+    - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_hash_table_oa.cpp -o build/test_hash_table_oa
+    - ./build/test_hash_table_oa
