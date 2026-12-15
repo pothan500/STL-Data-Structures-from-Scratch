@@ -14,3 +14,6 @@ verify_data_structures:
 
     - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_hash_table_oa.cpp -o build/test_hash_table_oa
     - ./build/test_hash_table_oa
+
+    - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_bloom_filter.cpp -o build/test_bloom_filter
+    - ./build/test_bloom_filter
