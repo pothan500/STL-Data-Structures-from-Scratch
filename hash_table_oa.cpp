@@ -16,7 +16,7 @@ struct Slot {
     Slot(int k, int v, bool occupied) {
         key = k;
         value = v;
-        occupied = occupied;
+        this->occupied = occupied;
     }
 };
 
