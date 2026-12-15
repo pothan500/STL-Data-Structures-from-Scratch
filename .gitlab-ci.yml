@@ -1,19 +1,18 @@
+# This file just tells GitLab "run CMake and CTest"
+
 image: gcc:13 # This tests my C++ on Linux x86_64/GCC instead of macOS/Apple Clang
 
 # Defines the order of stages (e.g. build -> test -> deploy)
 stages:
   - test
 
+variables:
+  ASAN_OPTIONS: "detect_leaks=0"
+
 verify_data_structures:
   stage: test
   script:
-    - mkdir -p build  # create an output folder for binaries inside the container
-    
-    - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_hash_table_sc.cpp -o build/test_hash_table_sc
-    - ./build/test_hash_table_sc
-
-    - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_hash_table_oa.cpp -o build/test_hash_table_oa
-    - ./build/test_hash_table_oa
-
-    - g++ -std=c++17 -Wall -Wextra -fsanitize=undefined -g tests/test_bloom_filter.cpp -o build/test_bloom_filter
-    - ./build/test_bloom_filter
+    - apt-get update && apt-get install -y --no-install-recommends cmake
+    - cmake -B build -DCMAKE_CXX_FLAGS="-fsanitize=undefined -g" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=undefined"
+    - cmake --build build
+    - ctest --test-dir build --output-on-failure
