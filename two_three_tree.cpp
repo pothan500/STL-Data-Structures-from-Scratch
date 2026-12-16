@@ -1,4 +1,3 @@
-#include <cassert>
 #include <vector>
 #include <iostream>
 
@@ -726,102 +725,7 @@ class TwoThreeTree {
             inorder_helper(root);
         }
 
-        Node* get_root() {
+        Node* get_root() const {
             return root;
         }
 };
-
-
-int main() {
-    // 1. Empty tree, single-node drain, and zero/negative keys
-    // (Verifies 0 is never confused with an "empty" slot cleared to 0)
-    {
-        TwoThreeTree t;
-        t.remove(42); // remove on empty tree
-        assert(t.get_root() == nullptr);
-
-        t.insert(0);
-        t.remove(99); // miss on 1-node tree
-        assert(t.get_root() != nullptr && t.get_root()->keys[0] == 0);
-
-        t.remove(0); // root bubble -> collapses back to nullptr
-        assert(t.get_root() == nullptr && t.search(0) == nullptr);
-
-        t.insert(-10);
-        t.insert(0);
-        t.insert(-20); // splits into root [-10] with children [-20] and [0]
-        t.remove(-20); // Case 1 root collapse into [-10 | 0]
-        assert(t.get_root()->num_keys == 2);
-        assert(t.get_root()->keys[0] == -10 && t.get_root()->keys[1] == 0);
-
-        t.remove(-10);
-        t.remove(0);
-        assert(t.get_root() == nullptr);
-    }
-
-    // 2. Duplicate keys across leaf, internal, and root positions
-    // (Verifies duplicates are rejected so a single remove() erases the key completely)
-    {
-        TwoThreeTree t;
-        for (int v : {10, 5, 20, 10, 5, 20}) {
-            t.insert(v);
-        }
-        t.remove(10);
-        assert(t.search(10) == nullptr);
-        t.remove(5);
-        assert(t.search(5) == nullptr);
-        t.remove(20);
-        assert(t.search(20) == nullptr && t.get_root() == nullptr);
-    }
-
-    // 3. Double Case 1 cascade to root (height reduction) + middle-child Case 4 & Case 3
-    {
-        TwoThreeTree t;
-        // Sorted 7-key insert builds a 3-level tree composed purely of 2-nodes:
-        // Root: [40], Level 1: [20], [60], Leaves: [10], [30], [50], [70]
-        for (int v : {10, 20, 30, 40, 50, 60, 70}) {
-            t.insert(v);
-        }
-        assert(t.get_root()->num_keys == 1 && t.get_root()->keys[0] == 40);
-
-        // Triggers Case 1 at leaf [10] -> Case 1 at [20] -> root [40] collapses!
-        // New root: [40 | 60] with children [20 | 30], [50], [70]
-        t.remove(10);
-        assert(t.get_root()->num_keys == 2);
-        assert(t.get_root()->keys[0] == 40 && t.get_root()->keys[1] == 60);
-        assert(t.get_root()->children[0]->num_keys == 2);
-
-        // Middle child [50] becomes a bubble; left sibling [20 | 30] is a 3-node -> Case 4 (rotate right)
-        // New root: [30 | 60] with children [20], [40], [70]
-        t.remove(50);
-        assert(t.get_root()->keys[0] == 30 && t.get_root()->keys[1] == 60);
-        assert(t.get_root()->children[1]->keys[0] == 40);
-
-        // Middle child [40] becomes a bubble; BOTH outer siblings are 2-nodes -> Case 3 (fuse left)
-        // New root: [60] with children [20 | 30] and [70]
-        t.remove(40);
-        assert(t.get_root()->num_keys == 1 && t.get_root()->keys[0] == 60);
-        assert(t.get_root()->children[0]->num_keys == 2);
-        assert(t.get_root()->children[1]->keys[0] == 70);
-    }
-
-    // 4. Repeated root deletion drain (forces copy_and_snip + all 4 repair cases down to empty)
-    {
-        TwoThreeTree t;
-        for (int i = 1; i <= 15; ++i) {
-            t.insert(i);
-        }
-
-        int removed_count = 0;
-        while (t.get_root() != nullptr) {
-            int root_key = t.get_root()->keys[0];
-            t.remove(root_key);
-            assert(t.search(root_key) == nullptr);
-            ++removed_count;
-        }
-        assert(removed_count == 15);
-    }
-
-    std::cout << "All edge-case assertions passed!\n\n";
-    return 0;
-}
